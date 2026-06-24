@@ -141,7 +141,7 @@ dotnet test
 - [x] RabbitMQ publish + deposit-limit consumer
 - [x] Microsoft SQL Server projection + read model (EF Core)
 - [x] ASP.NET Core API: commands + balance/statement queries
-- [ ] `azure-pipelines.yml` (build + test)
+- [x] Dockerfile + `azure-pipelines.yml` (build, test, image)
 
 ## Repository layout
 
@@ -157,4 +157,6 @@ tests/
   WagerLedger.Integration.Tests/   # KurrentDB, RabbitMQ, SQL Server against docker compose
   WagerLedger.Api.Tests/           # API end-to-end via WebApplicationFactory
 docker-compose.yml               # local KurrentDB + RabbitMQ + SQL Server
+Dockerfile                       # multi-stage build for the API
+azure-pipelines.yml              # CI: build, test, container image
 ```

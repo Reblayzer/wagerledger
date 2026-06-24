@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+.git/
+.github/
+*.user
+PROJECT_BRAINSTORM.md
+docker-compose.yml

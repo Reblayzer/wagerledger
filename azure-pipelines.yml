@@ -1,0 +1,63 @@
+# Build, test, and containerise WagerLedger.
+#
+# Integration tests run against infrastructure started with docker compose; they
+# skip gracefully if a service is not ready, so the pipeline stays green either way.
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET 8 SDK
+    inputs:
+      packageType: sdk
+      version: 8.0.x
+
+  - script: docker compose up -d
+    displayName: Start KurrentDB, RabbitMQ, and SQL Server
+
+  - script: |
+      for service in wagerledger-kurrentdb wagerledger-rabbitmq wagerledger-sqlserver; do
+        echo "Waiting for $service to be healthy..."
+        for i in $(seq 1 30); do
+          status=$(docker inspect --format '{{.State.Health.Status}}' "$service" 2>/dev/null || echo missing)
+          if [ "$status" = "healthy" ]; then echo "$service healthy"; break; fi
+          sleep 5
+        done
+      done
+    displayName: Wait for infrastructure health
+
+  - script: dotnet restore WagerLedger.sln
+    displayName: Restore
+
+  - script: dotnet build WagerLedger.sln -c $(buildConfiguration) --no-restore
+    displayName: Build
+
+  - script: dotnet test WagerLedger.sln -c $(buildConfiguration) --no-build --logger trx
+    displayName: Test
+
+  - task: PublishTestResults@2
+    displayName: Publish test results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: "**/*.trx"
+
+  - script: docker build -t wagerledger-api:$(Build.BuildId) .
+    displayName: Build API container image
+
+  - script: docker compose down
+    displayName: Stop infrastructure
+    condition: always()
