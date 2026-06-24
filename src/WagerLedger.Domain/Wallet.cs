@@ -143,26 +143,18 @@ public sealed class Wallet
         _uncommittedEvents.Add(@event);
     }
 
-    /// <summary>Mutates state from an event. The only place balance changes.</summary>
+    /// <summary>Mutates state from an event. The only place state changes.</summary>
     private void Apply(IWalletEvent @event)
     {
+        Balance += WalletMath.BalanceDelta(@event);
+
         switch (@event)
         {
             case Deposited deposited:
-                Balance += deposited.Amount;
                 _totalDeposited += deposited.Amount;
                 break;
             case DepositLimitSet depositLimitSet:
                 _depositLimit = depositLimitSet.Limit;
-                break;
-            case Withdrawn withdrawn:
-                Balance -= withdrawn.Amount;
-                break;
-            case BetPlaced betPlaced:
-                Balance -= betPlaced.Stake;
-                break;
-            case BetSettled betSettled:
-                Balance += betSettled.Payout;
                 break;
         }
     }
