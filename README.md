@@ -93,6 +93,28 @@ the responsible-gaming rule, decoupled from the write side. Its core logic
 consumes domain events (not broker messages), so it is unit-tested in isolation
 and exercised end to end against RabbitMQ.
 
+## Read side: projection and API
+
+A projector subscribes to wallet events and builds a read model in Microsoft SQL
+Server (EF Core): a current balance per player and a signed statement of every
+money-moving event. The ASP.NET Core API reads only from that read model and
+issues commands through `WalletService`.
+
+All responses use one envelope — `{ ok: true, data }` or
+`{ ok: false, error: { code, message } }`. Domain rule violations map to `400`
+(with codes like `insufficient_funds`, `deposit_limit_exceeded`), a concurrency
+conflict to `409`, an unknown wallet to `404`.
+
+| Method & path | Purpose |
+|---------------|---------|
+| `POST /wallets/{playerId}/deposit` | `{ amount }` → new balance |
+| `POST /wallets/{playerId}/withdraw` | `{ amount }` → new balance |
+| `POST /wallets/{playerId}/bets` | `{ stake }` → `{ betId, balance }` |
+| `POST /wallets/{playerId}/bets/{betId}/settle` | `{ payout }` → new balance |
+| `POST /wallets/{playerId}/deposit-limit` | `{ limit }` → new balance |
+| `GET /wallets/{playerId}/balance` | current balance |
+| `GET /wallets/{playerId}/statement` | ordered statement lines |
+
 ## Build and test
 
 Requires the .NET 8 SDK. Unit tests need no infrastructure:
@@ -117,7 +139,8 @@ dotnet test
 - [x] `IEventStore` port + `WalletRepository` with optimistic concurrency
 - [x] KurrentDB event store adapter + integration tests (`docker compose`)
 - [x] RabbitMQ publish + deposit-limit consumer
-- [ ] Microsoft SQL Server projection + read API (ASP.NET Core)
+- [x] Microsoft SQL Server projection + read model (EF Core)
+- [x] ASP.NET Core API: commands + balance/statement queries
 - [ ] `azure-pipelines.yml` (build + test)
 
 ## Repository layout
@@ -125,11 +148,13 @@ dotnet test
 ```
 src/
   WagerLedger.Domain/          # pure domain: Wallet aggregate, events, exceptions
-  WagerLedger.Application/     # ports, WalletService, WalletRepository, deposit-limit watcher
-  WagerLedger.Infrastructure/  # event-store + RabbitMQ adapters (in-memory + real)
+  WagerLedger.Application/     # ports, WalletService, WalletRepository, read model, deposit-limit watcher
+  WagerLedger.Infrastructure/  # KurrentDB + RabbitMQ + EF Core SQL Server adapters (and in-memory)
+  WagerLedger.Api/             # ASP.NET Core minimal API + background projector
 tests/
   WagerLedger.Domain.Tests/        # domain (replay, invariants, deposit limit)
-  WagerLedger.Application.Tests/   # event-store contract, repository
-  WagerLedger.Integration.Tests/   # KurrentDB adapter against docker compose
-docker-compose.yml               # local KurrentDB
+  WagerLedger.Application.Tests/   # event-store contract, repository, service, read model, watcher
+  WagerLedger.Integration.Tests/   # KurrentDB, RabbitMQ, SQL Server against docker compose
+  WagerLedger.Api.Tests/           # API end-to-end via WebApplicationFactory
+docker-compose.yml               # local KurrentDB + RabbitMQ + SQL Server
 ```
