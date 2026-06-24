@@ -487,3 +487,6 @@ $RECYCLE.BIN/
 *.user
 .idea/
 .vs/
+
+# Project planning doc (job-application framing, kept out of public repo)
+PROJECT_BRAINSTORM.md
