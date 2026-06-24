@@ -20,3 +20,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 24
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: wagerledger-rabbitmq
+    ports:
+      - "5672:5672"    # AMQP
+      - "15672:15672"  # management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
