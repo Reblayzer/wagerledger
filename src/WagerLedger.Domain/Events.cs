@@ -20,3 +20,6 @@ public sealed record BetPlaced(Guid BetId, decimal Stake) : IWalletEvent;
 
 /// <summary>A bet was settled; the payout (zero if lost) is credited back.</summary>
 public sealed record BetSettled(Guid BetId, decimal Payout) : IWalletEvent;
+
+/// <summary>A responsible-gaming cap on cumulative deposits was set.</summary>
+public sealed record DepositLimitSet(decimal Limit) : IWalletEvent;
