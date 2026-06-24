@@ -3,4 +3,7 @@
     <ProjectReference Include="..\WagerLedger.Application\WagerLedger.Application.csproj" />
     <ProjectReference Include="..\WagerLedger.Domain\WagerLedger.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="EventStore.Client.Grpc.Streams" Version="23.3.9" />
+  </ItemGroup>
 </Project>

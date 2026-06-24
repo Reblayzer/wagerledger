@@ -4,31 +4,24 @@ using WagerLedger.Domain;
 namespace WagerLedger.Application.Tests;
 
 /// <summary>
-/// Behaviour every <see cref="IEventStore"/> implementation must satisfy.
-/// Concrete adapters (in-memory, KurrentDB) inherit these tests so they are held
-/// to one identical contract.
+/// The behaviour every <see cref="IEventStore"/> implementation must satisfy,
+/// expressed as reusable scenarios. Each adapter's test class invokes these so
+/// in-memory and KurrentDB are held to one identical contract.
 /// </summary>
-public abstract class EventStoreContractTests
+public static class EventStoreContract
 {
-    protected abstract IEventStore CreateStore();
+    private static string NewStream() => $"wallet-{Guid.NewGuid():N}";
 
-    protected static string NewStream() => $"wallet-{Guid.NewGuid():N}";
-
-    [Fact]
-    public async Task Reading_unknown_stream_returns_empty_at_version_minus_one()
+    public static async Task Reading_unknown_stream_returns_empty_at_version_minus_one(IEventStore store)
     {
-        var store = CreateStore();
-
         var slice = await store.ReadStreamAsync(NewStream());
 
         Assert.Empty(slice.Events);
         Assert.Equal(-1, slice.Version);
     }
 
-    [Fact]
-    public async Task Append_to_new_stream_then_read_returns_the_events()
+    public static async Task Append_to_new_stream_then_read_returns_the_events(IEventStore store)
     {
-        var store = CreateStore();
         var stream = NewStream();
 
         var newVersion = await store.AppendAsync(
@@ -44,10 +37,8 @@ public abstract class EventStoreContractTests
         Assert.Equal(40m, Assert.IsType<Withdrawn>(slice.Events[1]).Amount);
     }
 
-    [Fact]
-    public async Task Appends_accumulate_when_expected_version_matches()
+    public static async Task Appends_accumulate_when_expected_version_matches(IEventStore store)
     {
-        var store = CreateStore();
         var stream = NewStream();
 
         await store.AppendAsync(stream, -1, new IWalletEvent[] { new Deposited(100m) });
@@ -60,10 +51,8 @@ public abstract class EventStoreContractTests
         Assert.Equal(2, slice.Events.Count);
     }
 
-    [Fact]
-    public async Task Append_with_stale_expected_version_throws_concurrency()
+    public static async Task Append_with_stale_expected_version_throws_concurrency(IEventStore store)
     {
-        var store = CreateStore();
         var stream = NewStream();
         await store.AppendAsync(stream, -1, new IWalletEvent[] { new Deposited(100m) });
 

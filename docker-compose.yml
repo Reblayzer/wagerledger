@@ -1,0 +1,22 @@
+# Local infrastructure for WagerLedger.
+#
+# KurrentDB is the rebrand of EventStoreDB; the official EventStoreDB image and
+# gRPC client are used here. Single-node, insecure mode — for local development
+# and integration tests only, never production.
+services:
+  kurrentdb:
+    image: eventstore/eventstore:23.10.0-bookworm-slim
+    container_name: wagerledger-kurrentdb
+    environment:
+      EVENTSTORE_CLUSTER_SIZE: 1
+      EVENTSTORE_RUN_PROJECTIONS: All
+      EVENTSTORE_START_STANDARD_PROJECTIONS: "true"
+      EVENTSTORE_INSECURE: "true"
+      EVENTSTORE_ENABLE_ATOM_PUB_OVER_HTTP: "true"
+    ports:
+      - "2113:2113"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --insecure http://localhost:2113/health/live || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24

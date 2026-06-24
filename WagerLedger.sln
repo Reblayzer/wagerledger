@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WagerLedger.Infrastructure"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WagerLedger.Application.Tests", "tests\WagerLedger.Application.Tests\WagerLedger.Application.Tests.csproj", "{F25FDD67-3A01-4DB7-802C-D8F9DC1F11D9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WagerLedger.Integration.Tests", "tests\WagerLedger.Integration.Tests\WagerLedger.Integration.Tests.csproj", "{1630707F-D688-4887-95AC-9BE7BF2FB57A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -46,6 +48,10 @@ Global
 		{F25FDD67-3A01-4DB7-802C-D8F9DC1F11D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F25FDD67-3A01-4DB7-802C-D8F9DC1F11D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F25FDD67-3A01-4DB7-802C-D8F9DC1F11D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1630707F-D688-4887-95AC-9BE7BF2FB57A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1630707F-D688-4887-95AC-9BE7BF2FB57A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1630707F-D688-4887-95AC-9BE7BF2FB57A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1630707F-D688-4887-95AC-9BE7BF2FB57A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{A24E76D6-E9DC-44BD-9DBD-FB6FCEFC754D} = {55CB92AC-B5CA-4045-AD16-D2A941CCFC59}
@@ -53,5 +59,6 @@ Global
 		{2A0161A7-A805-454B-B287-65EF5654CD9B} = {55CB92AC-B5CA-4045-AD16-D2A941CCFC59}
 		{F8F5FA15-E9E9-4821-AFF5-F0E374384D8E} = {55CB92AC-B5CA-4045-AD16-D2A941CCFC59}
 		{F25FDD67-3A01-4DB7-802C-D8F9DC1F11D9} = {61801550-8993-471D-B05C-0425B875FA2F}
+		{1630707F-D688-4887-95AC-9BE7BF2FB57A} = {61801550-8993-471D-B05C-0425B875FA2F}
 	EndGlobalSection
 EndGlobal

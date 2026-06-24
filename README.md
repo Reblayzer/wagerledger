@@ -65,12 +65,33 @@ maps to HTTP status codes.
 C# / .NET 8 · Event Sourcing · KurrentDB (EventStore) · RabbitMQ · Microsoft SQL
 Server · Docker · Azure Pipelines · xUnit.
 
+## Persistence: the event store
+
+The write side persists through the `IEventStore` port (append with an expected
+version, read a stream). `WalletRepository` loads a wallet by replaying its
+stream and saves its uncommitted events with **optimistic concurrency** — a
+concurrent write that moved the stream on raises `ConcurrencyException`.
+
+Two adapters satisfy one shared contract (`EventStoreContract`):
+
+- **`InMemoryEventStore`** — in-process, for unit tests and local dev.
+- **`KurrentDbEventStore`** — real KurrentDB (EventStoreDB) over gRPC, events
+  stored as JSON. Held to the identical contract via integration tests.
+
 ## Build and test
 
-Requires the .NET 8 SDK.
+Requires the .NET 8 SDK. Unit tests need no infrastructure:
 
 ```bash
 dotnet build
+dotnet test
+```
+
+The KurrentDB integration tests run against a container and **skip gracefully**
+when it is not up. To run them for real:
+
+```bash
+docker compose up -d        # starts KurrentDB on localhost:2113
 dotnet test
 ```
 
@@ -78,11 +99,10 @@ dotnet test
 
 - [x] Event-sourced `Wallet` aggregate with replay
 - [x] Domain invariants: overdraft, amount validation, deposit limit
-- [ ] KurrentDB event store: append + load by replay with optimistic concurrency
+- [x] `IEventStore` port + `WalletRepository` with optimistic concurrency
+- [x] KurrentDB event store adapter + integration tests (`docker compose`)
 - [ ] RabbitMQ publish + deposit-limit consumer
 - [ ] Microsoft SQL Server projection + read API (ASP.NET Core)
-- [ ] `docker compose` for KurrentDB + RabbitMQ + SQL Server + API + worker
-- [ ] Integration tests against the containerised infrastructure
 - [ ] `azure-pipelines.yml` (build + test)
 
 ## Repository layout
@@ -90,6 +110,11 @@ dotnet test
 ```
 src/
   WagerLedger.Domain/          # pure domain: Wallet aggregate, events, exceptions
+  WagerLedger.Application/     # IEventStore port, WalletRepository, stream naming
+  WagerLedger.Infrastructure/  # InMemory + KurrentDB event-store adapters
 tests/
-  WagerLedger.Domain.Tests/    # xUnit domain tests (replay, invariants, deposit limit)
+  WagerLedger.Domain.Tests/        # domain (replay, invariants, deposit limit)
+  WagerLedger.Application.Tests/   # event-store contract, repository
+  WagerLedger.Integration.Tests/   # KurrentDB adapter against docker compose
+docker-compose.yml               # local KurrentDB
 ```
