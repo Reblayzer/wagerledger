@@ -78,6 +78,21 @@ Two adapters satisfy one shared contract (`EventStoreContract`):
 - **`KurrentDbEventStore`** — real KurrentDB (EventStoreDB) over gRPC, events
   stored as JSON. Held to the identical contract via integration tests.
 
+## Messaging and the responsible-gaming consumer
+
+After a wallet's events are persisted, `WalletService` publishes them through the
+`IEventPublisher` port — only after a successful save, so a rejected command
+changes neither the store nor the broker. The RabbitMQ adapter sends one
+self-describing JSON envelope per event to a durable topic exchange, routed by
+type (`wallet.deposited`, `wallet.betsettled`, …).
+
+The **deposit-limit watcher** is an independent consumer: it subscribes to
+deposit events, tracks each player's cumulative deposits, and raises a
+`PlayerFlagged` alert the first time a player crosses a configured threshold —
+the responsible-gaming rule, decoupled from the write side. Its core logic
+consumes domain events (not broker messages), so it is unit-tested in isolation
+and exercised end to end against RabbitMQ.
+
 ## Build and test
 
 Requires the .NET 8 SDK. Unit tests need no infrastructure:
@@ -101,7 +116,7 @@ dotnet test
 - [x] Domain invariants: overdraft, amount validation, deposit limit
 - [x] `IEventStore` port + `WalletRepository` with optimistic concurrency
 - [x] KurrentDB event store adapter + integration tests (`docker compose`)
-- [ ] RabbitMQ publish + deposit-limit consumer
+- [x] RabbitMQ publish + deposit-limit consumer
 - [ ] Microsoft SQL Server projection + read API (ASP.NET Core)
 - [ ] `azure-pipelines.yml` (build + test)
 
@@ -110,8 +125,8 @@ dotnet test
 ```
 src/
   WagerLedger.Domain/          # pure domain: Wallet aggregate, events, exceptions
-  WagerLedger.Application/     # IEventStore port, WalletRepository, stream naming
-  WagerLedger.Infrastructure/  # InMemory + KurrentDB event-store adapters
+  WagerLedger.Application/     # ports, WalletService, WalletRepository, deposit-limit watcher
+  WagerLedger.Infrastructure/  # event-store + RabbitMQ adapters (in-memory + real)
 tests/
   WagerLedger.Domain.Tests/        # domain (replay, invariants, deposit limit)
   WagerLedger.Application.Tests/   # event-store contract, repository
