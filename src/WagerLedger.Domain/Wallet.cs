@@ -18,6 +18,12 @@ public sealed class Wallet
 
     public decimal Balance { get; private set; }
 
+    /// <summary>
+    /// Revision of the last committed event (0-based), or -1 when the wallet has
+    /// no persisted events yet. Used for optimistic concurrency on append.
+    /// </summary>
+    public long Version { get; private set; } = -1;
+
     /// <summary>Lifetime sum of deposits, used to enforce the deposit limit.</summary>
     private decimal _totalDeposited;
 
@@ -43,9 +49,21 @@ public sealed class Wallet
         foreach (var @event in history)
         {
             wallet.Apply(@event);
+            wallet.Version++;
         }
 
         return wallet;
+    }
+
+    /// <summary>
+    /// Marks the uncommitted events as persisted: advances <see cref="Version"/>
+    /// past them and clears the buffer. Called by the repository after a
+    /// successful append to the event store.
+    /// </summary>
+    public void MarkChangesCommitted()
+    {
+        Version += _uncommittedEvents.Count;
+        _uncommittedEvents.Clear();
     }
 
     public void SetDepositLimit(decimal limit)
