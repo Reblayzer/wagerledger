@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\WagerLedger.Application\WagerLedger.Application.csproj" />
+    <ProjectReference Include="..\WagerLedger.Domain\WagerLedger.Domain.csproj" />
+  </ItemGroup>
+</Project>
